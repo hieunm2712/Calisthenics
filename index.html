@@ -1,0 +1,532 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lịch Tập Tăng Cơ</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0e0e0e;
+    --card: #161616;
+    --border: #2a2a2a;
+    --accent: #e8ff47;
+    --accent2: #ff6b35;
+    --text: #f0f0f0;
+    --muted: #888;
+    --rest: #1a2a1a;
+    --rest-accent: #4caf50;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    min-height: 100vh;
+    padding: 24px 16px 48px;
+  }
+
+  .header {
+    text-align: center;
+    margin-bottom: 32px;
+    padding-bottom: 24px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .header h1 {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(2.4rem, 8vw, 4rem);
+    letter-spacing: 0.06em;
+    color: var(--accent);
+    line-height: 1;
+  }
+
+  .header p {
+    color: var(--muted);
+    font-size: 0.85rem;
+    margin-top: 6px;
+    font-weight: 300;
+  }
+
+  .tip-bar {
+    background: linear-gradient(135deg, #1a1a00, #1a1200);
+    border: 1px solid #3a3a00;
+    border-left: 3px solid var(--accent);
+    border-radius: 8px;
+    padding: 12px 16px;
+    margin-bottom: 24px;
+    font-size: 0.82rem;
+    color: #ccc;
+    line-height: 1.6;
+  }
+
+  .tip-bar strong { color: var(--accent); }
+
+  .days-grid {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .day-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    overflow: hidden;
+    transition: border-color 0.2s;
+  }
+
+  .day-card:hover { border-color: #444; }
+
+  .day-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 14px 16px;
+    cursor: pointer;
+    user-select: none;
+  }
+
+  .day-badge {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 0.75rem;
+    letter-spacing: 0.1em;
+    background: var(--accent);
+    color: #0e0e0e;
+    padding: 3px 8px;
+    border-radius: 4px;
+    flex-shrink: 0;
+    min-width: 36px;
+    text-align: center;
+  }
+
+  .day-badge.rest-badge {
+    background: var(--rest-accent);
+  }
+
+  .day-title {
+    flex: 1;
+  }
+
+  .day-title h2 {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 1.15rem;
+    letter-spacing: 0.05em;
+    color: var(--text);
+  }
+
+  .day-title .sub {
+    font-size: 0.73rem;
+    color: var(--muted);
+    font-weight: 300;
+  }
+
+  .day-meta {
+    font-size: 0.72rem;
+    color: var(--muted);
+    text-align: right;
+    flex-shrink: 0;
+  }
+
+  .chevron {
+    color: var(--muted);
+    font-size: 0.7rem;
+    transition: transform 0.3s;
+    flex-shrink: 0;
+  }
+
+  .day-card.open .chevron { transform: rotate(180deg); }
+
+  .day-body {
+    display: none;
+    padding: 0 16px 16px;
+    border-top: 1px solid var(--border);
+  }
+
+  .day-card.open .day-body { display: block; }
+
+  .pre-note {
+    background: #111800;
+    border-left: 2px solid var(--accent);
+    padding: 8px 12px;
+    margin: 12px 0;
+    font-size: 0.78rem;
+    color: #bbb;
+    border-radius: 0 4px 4px 0;
+  }
+
+  .exercise-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-top: 12px;
+  }
+
+  .exercise {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 8px;
+    align-items: start;
+    padding: 10px 12px;
+    background: #1c1c1c;
+    border-radius: 8px;
+    border: 1px solid #242424;
+  }
+
+  .ex-name {
+    font-size: 0.85rem;
+    font-weight: 500;
+    color: var(--text);
+  }
+
+  .ex-note {
+    font-size: 0.73rem;
+    color: var(--muted);
+    margin-top: 3px;
+    font-weight: 300;
+    line-height: 1.4;
+  }
+
+  .ex-sets {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 0.9rem;
+    letter-spacing: 0.05em;
+    color: var(--accent);
+    text-align: right;
+    white-space: nowrap;
+  }
+
+  .section-label {
+    font-size: 0.68rem;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--accent2);
+    margin: 14px 0 6px;
+  }
+
+  .rest-card .day-header { background: var(--rest); }
+  .rest-card .day-badge { background: var(--rest-accent); }
+
+  .rest-body {
+    padding: 14px 16px;
+    border-top: 1px solid #1e2e1e;
+    font-size: 0.82rem;
+    color: #8aab8a;
+    line-height: 1.7;
+  }
+
+  .tag {
+    display: inline-block;
+    font-size: 0.65rem;
+    padding: 2px 6px;
+    border-radius: 3px;
+    margin-left: 6px;
+    font-weight: 600;
+    letter-spacing: 0.05em;
+    vertical-align: middle;
+  }
+  .tag-new { background: #1a3a1a; color: var(--rest-accent); }
+  .tag-cut { background: #2a1a1a; color: #e06060; }
+  .tag-mod { background: #1a1a2a; color: #7a9fff; }
+
+  .bottom-note {
+    margin-top: 28px;
+    background: #111;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 16px;
+  }
+
+  .bottom-note h3 {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 1rem;
+    letter-spacing: 0.08em;
+    color: var(--accent2);
+    margin-bottom: 10px;
+  }
+
+  .note-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+
+  .note-item {
+    background: #1a1a1a;
+    border-radius: 8px;
+    padding: 10px;
+    font-size: 0.78rem;
+    color: #bbb;
+    line-height: 1.5;
+  }
+
+  .note-item strong { color: var(--accent); display: block; margin-bottom: 3px; font-size: 0.75rem; }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <h1>LỊCH TẬP TĂNG CƠ</h1>
+  <p>Tối ưu cho 30 phút buổi sáng • Hít đất, Hít xà & Bodyweight • Tháng 2</p>
+</div>
+
+<div class="tip-bar">
+  ⚡ <strong>Trước tập 5 phút:</strong> Ăn 1 quả chuối hoặc uống ly sữa + mật ong — tránh hết sức giữa chừng.<br>
+  💪 <strong>Sau tập 30 phút:</strong> Nạp protein (trứng, sữa, thịt) + carb (cơm, bánh mì) để cơ phục hồi và phát triển.
+</div>
+
+<div class="days-grid">
+
+  <div class="day-card" onclick="toggle(this)">
+    <div class="day-header">
+      <div class="day-badge">T2</div>
+      <div class="day-title">
+        <h2>NGỰC & BỤNG TRÊN</h2>
+        <div class="sub">Chest Day • ~30 phút</div>
+      </div>
+      <div class="day-meta">5 bài</div>
+      <div class="chevron">▼</div>
+    </div>
+    <div class="day-body">
+      <div class="pre-note">Nghỉ giữa set: 60–75 giây cho cơ lớn</div>
+      <div class="exercise-list">
+        <div class="exercise">
+          <div><div class="ex-name">Hít đất tiêu chuẩn <span class="tag tag-mod">Đổi</span></div><div class="ex-note">Tempo 3-1-1: hạ chậm 3 giây → giữ 1 giây → đẩy lên. Không tập Max nữa để giữ sức.</div></div>
+          <div class="ex-sets">4×15</div>
+        </div>
+        <div class="exercise">
+          <div><div class="ex-name">Hít đất chân cao</div><div class="ex-note">Đặt chân lên ghế/giường — tập ngực trên rất tốt</div></div>
+          <div class="ex-sets">3×12</div>
+        </div>
+        <div class="exercise">
+          <div><div class="ex-name">Hít đất tay cao</div><div class="ex-note">Đặt tay lên cạnh giường/bàn — tập tập trung ngực dưới</div></div>
+          <div class="ex-sets">3×15</div>
+        </div>
+        <div class="exercise">
+          <div><div class="ex-name">Hít đất rộng tay <span class="tag tag-new">Mới</span></div><div class="ex-note">Mở rộng khoảng cách hai tay hơn vai — ép dãn tối đa cơ ngực, bù điểm thiếu từ tạ/dây</div></div>
+          <div class="ex-sets">3×12</div>
+        </div>
+        <div class="section-label">Bụng</div>
+        <div class="exercise">
+          <div><div class="ex-name">Crunch</div><div class="ex-note">Gập bụng ngắn, giữ 1 giây trên đỉnh</div></div>
+          <div class="ex-sets">4×25</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="day-card" onclick="toggle(this)">
+    <div class="day-header">
+      <div class="day-badge">T3</div>
+      <div class="day-title">
+        <h2>LƯNG & BỤNG DƯỚI</h2>
+        <div class="sub">Back Day • ~30 phút</div>
+      </div>
+      <div class="day-meta">5 bài</div>
+      <div class="chevron">▼</div>
+    </div>
+    <div class="day-body">
+      <div class="pre-note">Nghỉ giữa set: 60–90 giây • Ép chặt bả vai ở mỗi bài kéo</div>
+      <div class="exercise-list">
+        <div class="exercise">
+          <div><div class="ex-name">Hít xà rộng tay (Wide Grip Pull-up)</div><div class="ex-note">Kéo người lên, cùi chỏ hướng ra ngoài, tập xô rộng</div></div>
+          <div class="ex-sets">4×8</div>
+        </div>
+        <div class="exercise">
+          <div><div class="ex-name">Hít xà hẹp tay ngược lòng bàn tay <span class="tag tag-mod">Tăng</span></div><div class="ex-note">Chin-up tập trung sâu vào phần lưng giữa và cơ nhị đầu</div></div>
+          <div class="ex-sets">4×10</div>
+        </div>
+        <div class="exercise">
+          <div><div class="ex-name">Superman Hold & Pull</div><div class="ex-note">Nằm sấp, nhấc ngực và chân, mô phỏng động tác kéo xà ép bả vai</div></div>
+          <div class="ex-sets">3×15</div>
+        </div>
+        <div class="exercise">
+          <div><div class="ex-name">Hít xà ngang (Inverted Row) <span class="tag tag-mod">Tăng</span></div><div class="ex-note">Tìm thanh xà thấp hoặc cạnh bàn chắc chắn để kéo — bảo vệ vai, dày lưng</div></div>
+          <div class="ex-sets">4×12</div>
+        </div>
+        <div class="section-label">Bụng</div>
+        <div class="exercise">
+          <div><div class="ex-name">Leg Raise (Treo người đá chân)</div><div class="ex-note">Treo người trên xà đơn và nhấc chân vuông góc, hạ chậm để tăng độ khó</div></div>
+          <div class="ex-sets">4×12</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="day-card" onclick="toggle(this)">
+    <div class="day-header">
+      <div class="day-badge">T4</div>
+      <div class="day-title">
+        <h2>VAI & CƠ LÕI</h2>
+        <div class="sub">Shoulder Day • ~28 phút</div>
+      </div>
+      <div class="day-meta">4 bài</div>
+      <div class="chevron">▼</div>
+    </div>
+    <div class="day-body">
+      <div class="pre-note">Nghỉ giữa set: 45–60 giây • Cắt bớt so với lịch cũ để vừa 30 phút</div>
+      <div class="exercise-list">
+        <div class="exercise">
+          <div><div class="ex-name">Pike Push-up</div><div class="ex-note">Chổng mông cao tạo hình chữ V ngược, hạ đầu xuống trước hai tay — bài vua cho vai cô lập</div></div>
+          <div class="ex-sets">4----10</div>
+        </div>
+        <div class="exercise">
+          <div><div class="ex-name">Hít đất đẩy người (Dolphin Push-up) <span class="tag tag-new">Mới</span></div><div class="ex-note">Từ tư thế plank thấp, đẩy mông cao lên rồi hạ xuống — tập vai sau rất tốt</div></div>
+          <div class="ex-sets">3×12</div>
+        </div>
+        <div class="exercise">
+          <div><div class="ex-name">Crab Walk / Plank vai</div><div class="ex-note">Giữ tư thế liên tục để đốt cơ vai ngang và tăng sức bền cơ vai</div></div>
+          <div class="ex-sets">3×45s</div>
+        </div>
+        <div class="exercise">
+          <div><div class="ex-name">Front Raise <span class="tag tag-cut">Cắt</span></div><div class="ex-note">Đã bỏ — vai trước được kéo đủ từ push-up T2 và Pike T4. Tiết kiệm ~8 phút.</div></div>
+          <div class="ex-sets" style="color:#666">—</div>
+        </div>
+        <div class="section-label">Lõi</div>
+        <div class="exercise">
+          <div><div class="ex-name">Plank</div><div class="ex-note">Giữ thẳng người, siết bụng và mông</div></div>
+          <div class="ex-sets">3×60s</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="day-card" onclick="toggle(this)">
+    <div class="day-header">
+      <div class="day-badge">T5</div>
+      <div class="day-title">
+        <h2>TAY TRƯỚC & SAU</h2>
+        <div class="sub">Arm Day • ~28 phút</div>
+      </div>
+      <div class="day-meta">5 bài</div>
+      <div class="chevron">▼</div>
+    </div>
+    <div class="day-body">
+      <div class="pre-note">Nghỉ giữa set: 45 giây • Gộp bụng vào Superset rõ ràng để tiết kiệm thời gian</div>
+      <div class="exercise-list">
+        <div class="exercise">
+          <div><div class="ex-name">Hít xà ngửa tay (Chin-up cô lập)</div><div class="ex-note">Giữ cùi chỏ cố định, dùng lực tay trước kéo người lên chậm rãi</div></div>
+          <div class="ex-sets">4×8</div>
+        </div>
+        <div class="exercise">
+          <div><div class="ex-name">Hít đất kim cương (Diamond Push-up)</div><div class="ex-note">Hai tay chụm lại hình kim cương — bài tập tay sau cực nặng</div></div>
+          <div class="ex-sets">4×12</div>
+        </div>
+        <div class="exercise">
+          <div><div class="ex-name">Ghế nhúng tay sau (Bench Dips)</div><div class="ex-note">Đặt tay lên cạnh ghế, hạ mông vuông góc rồi duỗi thẳng tay sau</div></div>
+          <div class="ex-sets">3×15</div>
+        </div>
+        <div class="exercise">
+          <div><div class="ex-name">Treo người gồng xà (Bicep Isomectric Hold) <span class="tag tag-new">Chuyển từ T7</span></div><div class="ex-note">Giữ góc tay 90 độ khi hít xà ngửa tay lâu nhất có thể — thay cho cả ngày T7</div></div>
+          <div class="ex-sets">2×Max s</div>
+        </div>
+        <div class="section-label">Bụng — Superset rõ ràng</div>
+        <div class="exercise">
+          <div><div class="ex-name">Crunch + Leg Raise Superset <span class="tag tag-mod">Rõ hơn</span></div><div class="ex-note">Crunch nằm 20 cái → ngay lập tức co gối/đá chân 15 cái = 1 vòng. Nghỉ 30 giây rồi lặp lại.</div></div>
+          <div class="ex-sets">3 vòng</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="day-card" onclick="toggle(this)">
+    <div class="day-header">
+      <div class="day-badge">T6</div>
+      <div class="day-title">
+        <h2>CHÂN & MÔNG</h2>
+        <div class="sub">Leg Day • ~30 phút</div>
+      </div>
+      <div class="day-meta">5 bài</div>
+      <div class="chevron">▼</div>
+    </div>
+    <div class="day-body">
+      <div class="pre-note">Nghỉ giữa set: 75–90 giây — chân là nhóm cơ lớn nhất, cần nghỉ đủ</div>
+      <div class="exercise-list">
+        <div class="exercise">
+          <div><div class="ex-name">Bodyweight Squat <span class="tag tag-mod">Tăng</span></div><div class="ex-note">Xuống thật sâu (quá gối), lên siết mông đùi. Tập chậm tăng áp lực cơ.</div></div>
+          <div class="ex-sets">4×25</div>
+        </div>
+        <div class="exercise">
+          <div><div class="ex-name">Walking Lunges</div><div class="ex-note">Bước dài tới trước, gối sau gần chạm đất, luân phiên hai chân</div></div>
+          <div class="ex-sets">3×12/chân</div>
+        </div>
+        <div class="exercise">
+          <div><div class="ex-name">Glute Bridge Single Leg</div><div class="ex-note">Nằm ngửa nâng mông bằng 1 chân, chân còn lại giơ thẳng cao, giữ 1 giây</div></div>
+          <div class="ex-sets">4×12/bên</div>
+        </div>
+        <div class="exercise">
+          <div><div class="ex-name">Squat Hold (Ngồi xổm dựa tường) <span class="tag tag-mod">Tempo</span></div><div class="ex-note">Dựa lưng vào tường tư thế vuông góc, giữ cố định để kích hoạt tối đa đùi trước</div></div>
+          <div class="ex-sets">3×45s</div>
+        </div>
+        <div class="section-label">Lõi</div>
+        <div class="exercise">
+          <div><div class="ex-name">Plank</div><div class="ex-note">Kết thúc buổi tập chân bằng plank</div></div>
+          <div class="ex-sets">3×60s</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="day-card rest-card" onclick="toggle(this)">
+    <div class="day-header">
+      <div class="day-badge rest-badge">T7</div>
+      <div class="day-title">
+        <h2>HỒI PHỤC TÍCH CỰC</h2>
+        <div class="sub">Recovery Day • Không tập nặng</div>
+      </div>
+      <div class="day-meta" style="color: var(--rest-accent)">Nghỉ</div>
+      <div class="chevron">▼</div>
+    </div>
+    <div class="day-body" style="border-top-color: #1e2e1e;">
+      <div style="padding-top:12px; font-size:0.82rem; color:#8aab8a; line-height:1.8;">
+        🚶 Đi bộ nhẹ 20–30 phút<br>
+        🧘 Giãn cơ toàn thân 10–15 phút (tập trung vào ngực, vai, chân)<br>
+        💧 Uống đủ nước, ngủ đủ giấc<br><br>
+        <span style="color:#666; font-size:0.75rem;">Cơ phát triển trong lúc nghỉ ngơi, không phải lúc tập. Đừng bỏ qua ngày này.</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="day-card rest-card" onclick="toggle(this)">
+    <div class="day-header">
+      <div class="day-badge rest-badge">CN</div>
+      <div class="day-title">
+        <h2>NGHỈ HOÀN TOÀN</h2>
+        <div class="sub">Rest Day</div>
+      </div>
+      <div class="day-meta" style="color: var(--rest-accent)">Nghỉ</div>
+      <div class="chevron">▼</div>
+    </div>
+    <div class="day-body" style="border-top-color: #1e2e1e;">
+      <div style="padding-top:12px; font-size:0.82rem; color:#8aab8a; line-height:1.8;">
+        😴 Nghỉ ngơi hoàn toàn<br>
+        🍳 Ăn đủ protein để chuẩn bị cho tuần mới<br>
+        📋 Xem lại lịch tập, ghi nhận tiến độ tuần vừa rồi
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<div class="bottom-note">
+  <h3>⚡ GHI NHỚ QUAN TRỌNG</h3>
+  <div class="note-grid">
+    <div class="note-item"><strong>🍌 Trước tập</strong>Ăn nhẹ 5 phút trước: chuối, sữa + mật ong, hoặc nước đường muối</div>
+    <div class="note-item"><strong>🥚 Sau tập</strong>Protein + carb trong 30 phút sau tập. Đây là lúc cơ hấp thu tốt nhất.</div>
+    <div class="note-item"><strong>⏱️ Nghỉ giữa set</strong>Cơ lớn: 60–90s • Cơ nhỏ: 45–60s • Bụng: 30–45s</div>
+    <div class="note-item"><strong>📈 Tăng tiến độ</strong>Khi bài nhẹ → tăng số rep, tập chậm lại (tempo), hoặc nâng độ dốc của cơ thể.</div>
+  </div>
+</div>
+
+<script>
+  function toggle(card) {
+    card.classList.toggle('open');
+  }
+  // Auto-open first card
+  document.querySelector('.day-card').classList.add('open');
+</script>
+</body>
+</html>
